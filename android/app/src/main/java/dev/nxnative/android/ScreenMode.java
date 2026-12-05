@@ -52,7 +52,7 @@ final class ScreenMode {
     static int profile(String id) { return HANDHELD.contains(id) ? 1 : 0; }
 
     /** The mode a game has when nothing is chosen for it */
-    static int own(String id) { return HANDHELD.contains(id) || PREFER_HANDHELD.contains(id) ? 1 : 0; }
+    static int own(String id) { return HANDHELD.contains(id) || PREFER_HANDHELD.contains(id) || dev.peanuts.SkywardThor.includes(id) ? 1 : 0; }
 
     /** null: the player chooses; "": no row (the game's Resolution sets the mode); else the text of a row that cannot be changed */
     static String fixed(String id) {
