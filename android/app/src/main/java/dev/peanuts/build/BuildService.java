@@ -1199,6 +1199,11 @@ public final class BuildService extends Service {
     private void stepCompanion(BuildRequest r, File pack) throws IOException {
         if (r.companionPackage == null || r.companionPackage.isEmpty()) { progress("companion", percent.skip(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), "No dual-screen companion chosen"); return; }
         File root = companionRoot(pack, dumpWork(r, pack));
+        if (dev.peanuts.SkywardThor.includes(r.titleId)) {
+            dev.peanuts.SkywardThor.install(this, root);
+            progress("companion", percent.finish(BuildPercent.COMPANION, SystemClock.elapsedRealtime()), "Thor companion ready");
+            return;
+        }
         log("companion " + r.companionPackage + " for " + r.titleId + " into " + root);
         progress("companion", percent.at(BuildPercent.COMPANION, 0, SystemClock.elapsedRealtime()), "Looking up the dual-screen companion");
         Companions.Item item = Companions.find(Companions.fetch(), r.titleId);

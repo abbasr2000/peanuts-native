@@ -385,6 +385,7 @@ def aspectPlanOf = { String game ->
 }
 def aspectsOf = { String game -> tsvRows(game, 'aspect').findAll { it.size() > 1 && it[1].trim() }.collect { it[1].trim() }.join(',') }   // game.tsv aspect rows: the picture shapes whose 3D cameras the host follows, no module variant ("21:9,4:3"); Game settings > Aspect ratio
 def handheldGames = nxGames.findAll { g -> tsvRows(g, 'op_mode').any { it.size() > 1 && it[1].trim() == 'handheld' } }.join(' ')   // PEANUTS: the games whose profile says op_mode handheld (ScreenMode's default for them)
+if (nxAppId == 'skywardthor') handheldGames = '01002DA013484000'
 // Whether the game has cheat files (game.tsv cheats rows: pack_android.py place_cheats copies them into the pack): "1", or empty. The launcher then offers Game settings › Cheats (Cheats.java)
 def cheatsOf = { String game -> tsvRows(game, 'cheats').isEmpty() ? '' : '1' }
 def timeOfDayOf = { String game -> tsvRows(game, 'time_of_day').any { it.size() > 1 && it[1].trim() == '1' } ? '1' : '' }   // the Game tab's Time of day row only for profiles whose day/night cycle follows the user clock
@@ -394,6 +395,15 @@ def lockOf = { String key -> def f = new File(repo, 'dm/gfx/tools/dmsh_chain.loc
 
 android {
     namespace 'dev.nxnative.android'
+    if (nxAppId == 'skywardthor') {
+        if (nxApp != 'peanuts' || nxGames != ['01002DA013484000'] || nxPackEngine != 'native')
+            throw new GradleException('Use peanuts/scripts/build-skyward-thor.py for the Skyward Thor app.')
+        def assets = layout.buildDirectory.dir('skywardAssets').get().asFile
+        def companion = new File(assets, '01002DA013484000-SkywardSwordHD-1.0.1.dsmod.zip')
+        if (!companion.isFile() || java.security.MessageDigest.getInstance('SHA-256').digest(companion.bytes).encodeHex().toString() != '256c441f220c61dcfca20729d63cfa56ad79f49d99c8785b9d1eef896de9f2d3')
+            throw new GradleException('Run peanuts/scripts/build-skyward-thor.py to prepare the verified companion.')
+        sourceSets.main.assets.srcDir assets
+    }
     compileSdk 36
     ndkVersion '28.2.13676358'
 

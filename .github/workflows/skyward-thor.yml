@@ -1,0 +1,37 @@
+name: Skyward Thor APK
+on:
+  push:
+    branches: [skyward-thor]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android tools
+        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Prepare the upstream on-device compiler
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release download v0.1.11-1 -R igawa6/peanuts-native -p 'PeanutsNative-0.1.11.apk'
+          echo '48ca2bc9b3f3faa42f789f774a9604ad0f58bfa07232942197d9fb36547acda8  PeanutsNative-0.1.11.apk' | sha256sum -c -
+          mkdir -p stage/lib stage/python
+          unzip -j PeanutsNative-0.1.11.apk 'lib/arm64-v8a/*.so' -d stage/lib
+          unzip -p PeanutsNative-0.1.11.apk assets/pack/python.zip > python.zip
+          unzip -q python.zip -d stage/python
+          echo "NX_PACK_STAGE=$RUNNER_TEMP/stage" >> "$GITHUB_ENV"
+      - name: Build the Skyward Sword player
+        run: python3 peanuts/scripts/build-skyward-thor.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Skyward-Thor-development
+          path: android/app/out/nxnative-android-peanuts.apk
+          if-no-files-found: error

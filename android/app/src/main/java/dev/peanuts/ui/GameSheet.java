@@ -110,7 +110,10 @@ public final class GameSheet {
         this.titleId = titleId;
         this.title = titleOf(titleId);
         this.name = title != null && !title.name.isEmpty() ? title.name : name;
-        this.companion = CompanionPort.forTitle(Library.catalogNow(), titleId);
+        this.companion = dev.peanuts.SkywardThor.includes(titleId)
+                ? new CompanionPort.Item(titleId, dev.peanuts.SkywardThor.PACKAGE, dev.peanuts.SkywardThor.VERSION,
+                        this.name, 658862, "", "", null, null, null)
+                : CompanionPort.forTitle(Library.catalogNow(), titleId);
         if (title != null) chosenUpdate = chosenOf(a, title);
         for (String d : PeanutsPrefs.chosenDlc(a, titleId)) extraDlc.add(new File(d));
         installCompanion = companion != null && PeanutsPrefs.installCompanion(a, titleId);
@@ -428,6 +431,10 @@ public final class GameSheet {
         // the game files
         long[] without = nupBase ? PackNote.without(title.packDir) : null;
         files(without, building);
+        if (dev.peanuts.SkywardThor.includes(titleId)) {
+            section("Thor controls");
+            PUi.add(box, info("Use button-only controls in the game. Move with the left stick. Flick the right stick to slash, or hold L and move the right stick to look around.\n\nOn the lower screen, swipe to slash or tap the round map to stab. Tap Shield to bash, Gear to change items, or Bag for your pouch."), 4);
+        }
         // where and how
         whereAndHow(building);
         // the quiet ways
